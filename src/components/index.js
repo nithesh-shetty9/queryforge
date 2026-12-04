@@ -1,6 +1,7 @@
 export { default as Button } from './Button.jsx';
 export { default as Card } from './Card.jsx';
 export { default as Header } from './Header.jsx';
+export { default as HeroGraph } from './HeroGraph.jsx';
 export { default as InputField } from './InputField.jsx';
 export { default as Modal } from './Modal.jsx';
 export { default as StatusBadge } from './StatusBadge.jsx';

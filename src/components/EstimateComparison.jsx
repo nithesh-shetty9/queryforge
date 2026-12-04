@@ -10,7 +10,11 @@ export default function EstimateComparison({ result }) {
   const bars = [['Independence', e.independence], ['Composite sketch', e.sketch], ['Actual scan', e.actual]];
   const lift = e.actual / Math.max(e.independence, 1e-9);
   return (
-    <Card title="1 · Cardinality estimation (Orders after filter)" subtitle={`Predicates: region = ${query.region}, channel = ${query.channel}${query.minValue ? `, order_value ≥ ${query.minValue}` : ''}`}>
+    <Card className="estimation-card" title="1 · Cardinality estimation" subtitle={`Orders after filter · region = ${query.region}, channel = ${query.channel}${query.minValue ? `, order_value ≥ ${query.minValue}` : ''}`}>
+      <div className="estimation-summary">
+        <div><span className="eyebrow">Estimator comparison</span><strong>{result.options.method === 'sketch' ? 'Composite sketch drives the initial plan' : 'Independence estimate drives the initial plan'}</strong></div>
+        <StatusBadge tone={e.qErrorIndependence > 2 ? 'warning' : 'success'}>Independence Q-error {fmtQ(e.qErrorIndependence)}</StatusBadge>
+      </div>
       <MetricCards items={[
         { label: 'Independence estimate', value: fmt(e.independence), note: `N × P(region) × P(channel)${query.minValue ? ' × P(value)' : ''}`, tone: 'warn' },
         { label: 'Composite Count-Min Sketch', value: fmt(e.sketch), note: `key "${query.region}|${query.channel}" → ${fmt(e.sketchPair)} from the sketch` },
@@ -19,9 +23,9 @@ export default function EstimateComparison({ result }) {
         { label: 'Q-error: sketch', value: fmtQ(e.qErrorSketch) },
         { label: 'Estimate given to the optimizer', value: fmt(baseCards.orders), note: result.options.method === 'sketch' ? 'from the sketch' : 'from independence' }
       ]} />
-      <div className="cmpbars">
+      <div className="cmpbars" aria-label="Cardinality estimate comparison">
         {bars.map(([l, v]) => (
-          <div className="hrow wide" key={l}><span>{l}</span><div className="hbar"><i style={{ width: `${(v / max) * 100}%` }} /></div><span className="num">{fmt(v)}</span></div>
+          <div className={`hrow wide estimate-row ${l === 'Actual scan' ? 'estimate-row--actual' : ''}`} key={l}><span>{l}</span><div className="hbar"><i style={{ width: `${(v / max) * 100}%` }} /></div><span className="num">{fmt(v)}</span></div>
         ))}
       </div>
       <p className="muted">

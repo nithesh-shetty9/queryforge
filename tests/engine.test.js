@@ -149,7 +149,7 @@ test('physical NL/hash simulation: forcing the same join order by either method 
   assert.equal(nl.resultRows, r.baseline.resultRows);
 });
 
-test('pipeline options can disable feedback and force a physical join method', () => {
+test('pipeline exposes fixed-plan and forced physical algorithm controls', () => {
   const fixed = runPipeline(ds, SCENARIOS.planChange.query, { method: 'independence', adaptive: false, joinAlgorithm: 'HJ' });
   assert.equal(fixed.options.adaptive, false);
   assert.equal(fixed.adaptive.events.length, 0);

@@ -1,1 +1,1 @@
-Place real screenshots here after running or deploying the app, for example `docs/home.png` and `docs/adaptive.png`, then reference them from the root README.
+This directory intentionally contains no screenshots. Add only images captured from the running application, then reference those exact files from the root README.

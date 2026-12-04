@@ -27,6 +27,11 @@ export default function QueryControls({ draft, setDraft, onScenario, onRun, runn
         <InputField label="Q-error threshold" type="number" min="1.1" step="0.1" value={draft.threshold} error={bad ? 'Enter a number of at least 1.1' : undefined}
           onChange={e => set({ threshold: e.target.value, scenario: 'custom' })} />
       </div>
+      <div className="grid grid-3" style={{ marginTop: '1rem' }}>
+        <InputField label="Join algorithm" as="select" value={draft.joinAlgorithm || 'auto'} onChange={e => set({ joinAlgorithm: e.target.value, scenario: 'custom' })}
+          options={[{ value: 'auto', label: 'Automatic (cost model)' }, { value: 'HJ', label: 'Force hash join' }, { value: 'NL', label: 'Force nested loop' }]} />
+        <label className="toggle"><input type="checkbox" checked={draft.adaptive !== false} onChange={e => set({ adaptive: e.target.checked, scenario: 'custom' })} /> <span>Enable adaptive re-optimization</span></label>
+      </div>
       <div className="row" style={{ marginTop: '1rem' }}>
         <Button size="lg" onClick={onRun} disabled={running || bad}>{running ? 'Running…' : 'Run full demo'}</Button>
         <span className="muted">Estimate → optimize → execute → detect error → re-optimize → report</span>

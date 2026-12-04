@@ -1,6 +1,7 @@
 import { Card, StatusBadge } from './index.js';
 import MetricCards from './MetricCards.jsx';
 import Histogram from './Histogram.jsx';
+import SketchMatrix from './SketchMatrix.jsx';
 import { fmt, fmtQ } from '../utils/formatters.js';
 
 export default function EstimateComparison({ result }) {
@@ -33,6 +34,7 @@ export default function EstimateComparison({ result }) {
         {' '}<StatusBadge tone="info">equi-width + categorical histograms</StatusBadge>
       </p>
       <Histogram stats={stats} query={query} />
+      <SketchMatrix sketch={stats.sketch} query={query} />
     </Card>
   );
 }

@@ -20,6 +20,7 @@ export default function ExecutionPlan({ plan }) {
   const cols = ['Join', 'Method', 'Left rows', 'Right rows', 'Out rows', 'NL cost', 'HJ cost', 'Cumulative'];
   return (
     <Card title="2 · Dynamic-programming join optimization" subtitle={`Left-deep DP over table subsets (bitmask states). ${plan.evaluated} connected extensions evaluated. Costs are abstract units, not milliseconds.`}>
+      <div className="join-graph" aria-label="Join graph"><span className="graph-node">Customers</span><span className="graph-edge">customer_id ↔ id</span><span className="graph-node">Orders</span><span className="graph-edge">order_id ↔ id</span><span className="graph-node">Order_Items</span><span className="graph-edge">product_id ↔ id</span><span className="graph-node">Products</span></div>
       <PlanChain order={plan.order} methods={plan.methods} cards={plan.cards} />
       <p><b>Estimated cost of the selected plan: {fmt(plan.totalCost)}</b></p>
       <div className="table-wrap"><table className="table"><thead><tr>{cols.map(c => <th key={c}>{c}</th>)}</tr></thead>

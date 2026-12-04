@@ -1,0 +1,575 @@
+# ROLE: PRINCIPAL SOFTWARE ARCHITECT AND SENIOR DATABASE SYSTEMS ENGINEER
+
+You are acting as a principal software architect, senior database kernel engineer, query optimization specialist, senior React engineer, and deployment engineer.
+
+Your task is to take ownership of the existing repository and transform it into a complete, technically correct, competition-ready application.
+
+## PROJECT DETAILS
+
+Project: QueryForge / QueryPilot
+
+Competition: Repo 1 — Round 3 — Problem 1
+
+Problem title: Adaptive Database Query Optimizer & Cardinality Estimation Lab
+
+Official problem statement:
+
+"Relational and analytical database engines rely on cost-based query optimizers to choose join orders, index scans, and execution strategies for complex multi-table SQL queries. When tables contain correlated columns or skewed data distributions, traditional independence assumptions wildly misestimate intermediate row counts. A single bad cardinality estimate causes the optimizer to pick a nested-loop join over millions of rows instead of a hash join, turning a 50-millisecond query into a 20-minute cluster bottleneck. Catastrophic query plan regressions degrade shared database performance unpredictably.
+
+Build a cost-based SQL query optimizer featuring multi-column histogram/sketch cardinality estimation, dynamic programming join ordering, and adaptive mid-query plan correction."
+
+## CURRENT REPOSITORY STATUS
+
+The project already exists. DO NOT recreate it from scratch.
+
+Technology:
+- JavaScript
+- React 18
+- Vite
+- Node.js built-in testing
+- In-memory deterministic dataset
+
+Existing engine files include:
+
+src/data/demoDataset.js
+src/engine/histogram.js
+src/engine/countMinSketch.js
+src/engine/cardinalityEstimator.js
+src/engine/joinOptimizer.js
+src/engine/adaptiveExecutor.js
+src/engine/pipeline.js
+src/engine/scenarios.js
+
+Existing tests:
+tests/engine.test.js
+
+Existing baseline:
+- 15 tests passed.
+- 0 tests failed.
+- npm run build succeeded.
+- Branch: nithesh-updates.
+
+The application already has initial algorithm implementations. Preserve and improve them.
+
+# PRIMARY OBJECTIVE
+
+Deliver a fully functional Adaptive Database Query Optimizer Lab that satisfies the official problem statement and demonstrates its technical requirements through real calculations and interactive visualizations.
+
+This project must be a working simulator, not a static dashboard with hardcoded numbers.
+
+# PHASE 1 — REPOSITORY AUDIT
+
+Before editing any code:
+
+1. Inspect the complete repository structure.
+2. Read package.json and all existing source files.
+3. Read every existing test.
+4. Understand all existing engine interfaces.
+5. Identify existing functionality, incomplete implementations, mathematical limitations and bugs.
+6. Run npm test.
+7. Run npm run build.
+8. Record the baseline.
+
+Prepare an internal implementation plan.
+
+Do not overwrite working functionality without a clear technical reason.
+
+Do not introduce a database server unnecessarily. Preserve the in-memory simulation architecture unless the existing code proves otherwise.
+
+# PHASE 2 — DATABASE ENGINE AND ALGORITHM VALIDATION
+
+## 2.1 Deterministic dataset
+
+Inspect and validate the existing retail dataset.
+
+Required logical tables:
+- Customers
+- Orders
+- Order_Items
+- Products
+
+Requirements:
+- Deterministic data generation.
+- Valid primary and foreign key relationships.
+- Configurable data distributions.
+- Correlated categorical columns.
+- Skewed numeric and categorical distributions.
+- Reproducible scenarios.
+
+Create tests that verify relationships, distribution properties and reproducibility.
+
+## 2.2 Histogram implementation
+
+Implement or improve:
+
+Categorical histogram:
+- Frequency counts.
+- Distinct-value counts.
+- Selectivity estimation.
+- Equality predicates.
+
+Numeric histogram:
+- Equi-width buckets.
+- Bucket boundaries.
+- Frequency distribution.
+- Range selectivity.
+- Equality selectivity.
+- Interpolation where appropriate.
+
+Handle empty datasets, repeated values, boundary values and out-of-range predicates.
+
+## 2.3 Count-Min Sketch
+
+Validate and improve the Count-Min Sketch.
+
+Requirements:
+- Multiple hash functions or independent row seeds.
+- Configurable width and depth.
+- Increment operations.
+- Frequency estimation.
+- No underestimation for non-negative insertion streams.
+- Collision behaviour.
+- Theoretical additive error bound.
+
+Add deterministic tests for:
+- No collisions.
+- Deliberate collisions.
+- Heavy hitters.
+- Different widths and depths.
+- Empty sketches.
+- Error-bound behaviour.
+
+Do not falsely claim that CMS always returns the exact frequency.
+
+## 2.4 Multi-column cardinality estimation
+
+This is one of the most important requirements.
+
+Implement or improve multi-column statistics that capture correlation.
+
+Support:
+- Independence estimation.
+- Correlation-aware estimation.
+- Composite-key statistics.
+- Numeric predicate selectivity.
+- Categorical predicate selectivity.
+- Combined predicate estimation.
+- Actual cardinality from scanning the dataset.
+- Q-error.
+
+Compare:
+
+Independence:
+P(A AND B) = P(A) * P(B)
+
+Correlation-aware:
+P(A AND B) = Count(A,B) / N
+
+Ensure the implementation handles combinations of predicates without incorrectly multiplying already correlated estimates.
+
+The system must demonstrate that independence and correlation-aware estimation can produce materially different results.
+
+If the existing composite sketch only supports selected columns, document that limitation and extend it where necessary.
+
+## 2.5 Dynamic Programming join optimizer
+
+Implement or validate subset-based dynamic programming.
+
+Requirements:
+- Bitmask or equivalent subset representation.
+- Candidate join enumeration.
+- Connected join graph validation.
+- Intermediate cardinality estimation.
+- Cheapest-plan tracking.
+- Join-order reconstruction.
+- Cost calculation.
+- Valid plan verification.
+
+Test:
+- Different table counts.
+- Different join graphs.
+- Multiple candidate orders.
+- Disconnected graphs.
+- Invalid joins.
+- DP versus exhaustive enumeration for small fixtures.
+
+The selected plan must be valid and cost-efficient under the implemented cost model.
+
+## 2.6 Cost model
+
+Support:
+
+Nested Loop Join:
+- Input cardinalities.
+- Comparison or tuple-processing cost.
+- Output cardinality.
+
+Hash Join:
+- Build-side cost.
+- Probe-side cost.
+- Output cardinality.
+- Optional memory and spill penalty.
+
+Make cost assumptions explicit and consistent.
+
+The optimizer must select an algorithm based on calculated costs, not hardcoded choices.
+
+## 2.7 Adaptive execution
+
+Implement genuine mid-query adaptive execution.
+
+Required workflow:
+
+1. Generate an initial query plan.
+2. Execute the first join.
+3. Collect actual intermediate cardinality.
+4. Compare actual and estimated cardinality.
+5. Calculate Q-error.
+6. Detect estimation errors using a configurable threshold.
+7. Update statistics using observed information.
+8. Re-optimize only the remaining joins.
+9. Preserve the already executed prefix.
+10. Compare original and revised remaining-plan costs.
+11. Record the complete execution trace.
+
+Demonstrate at least one deterministic scenario where the remaining plan changes because of corrected statistics.
+
+Also demonstrate a scenario where the error is below threshold and no re-optimization occurs.
+
+Do not claim that re-optimization always improves performance. Show actual measured simulated cost.
+
+# PHASE 3 — REACT FRONTEND AND USER EXPERIENCE
+
+Now complete the work originally assigned to Person 2.
+
+Inspect the current frontend and preserve reusable components.
+
+Build a professional, modern database engineering dashboard.
+
+Design direction:
+- Professional database administration tool.
+- Clean dark or light interface with consistent theme.
+- Strong visual hierarchy.
+- Responsive desktop and mobile layouts.
+- High-quality charts and execution plan visualizations.
+- Consistent spacing and typography.
+- Avoid unnecessary animations and decorative clutter.
+
+Create or improve these sections.
+
+## 3.1 Dashboard
+
+Display:
+- Project name: QueryPilot.
+- Short description.
+- Dataset overview.
+- Number of tables and records.
+- Current query configuration.
+- Estimated cardinality.
+- Actual cardinality.
+- Q-error.
+- Initial and optimized query costs.
+- Current execution status.
+
+## 3.2 Query configuration panel
+
+Allow the user to modify query parameters interactively.
+
+Include:
+- Region filter.
+- Channel filter.
+- Numeric range filter.
+- Join configuration.
+- Cardinality estimation method.
+- Adaptive execution toggle.
+- Re-optimization threshold.
+- Join algorithm selection or automatic selection.
+
+All controls must trigger real calculations.
+
+Do not use fake interactions.
+
+## 3.3 Cardinality estimation visualization
+
+Display:
+- Independence estimate.
+- Correlation-aware estimate.
+- Actual row count.
+- Q-error.
+- Difference between estimates.
+
+Use charts where useful.
+
+Make it obvious why correlation changes the result.
+
+## 3.4 Histogram visualization
+
+Display:
+- Categorical frequency distribution.
+- Numeric histogram buckets.
+- Bucket boundaries.
+- Frequency counts.
+- Selectivity information.
+
+## 3.5 Count-Min Sketch visualization
+
+Display:
+- Sketch width and depth.
+- Counter matrix.
+- Query frequency estimates.
+- Actual frequencies for comparison.
+- Collision behaviour.
+- Error information.
+
+Use real values from the engine.
+
+## 3.6 Join optimizer visualization
+
+Display:
+- Available tables.
+- Join graph.
+- Candidate join orders.
+- Selected join order.
+- Join algorithm at each step.
+- Intermediate cardinalities.
+- Estimated costs.
+- DP subset states.
+
+Provide a clear visual representation of the final execution plan.
+
+## 3.7 Adaptive execution visualization
+
+Display:
+- Initial execution plan.
+- Executed prefix.
+- Actual intermediate rows.
+- Estimated intermediate rows.
+- Q-error.
+- Detection threshold.
+- Updated statistics.
+- Re-optimized remaining plan.
+- Original versus revised remaining cost.
+- Execution timeline.
+
+Clearly distinguish completed operations from pending operations.
+
+## 3.8 Scenario demonstrations
+
+Provide reproducible scenarios:
+
+1. Correlated South and Mobile data.
+2. Independent categorical data.
+3. Highly skewed product distribution.
+4. Cardinality estimation error.
+5. Adaptive re-optimization.
+6. No re-optimization when within threshold.
+
+Users must be able to select a scenario and recalculate results.
+
+## 3.9 Results and technical explanation
+
+Include a section explaining:
+- Why independence estimation fails.
+- How CMS works.
+- How histograms estimate selectivity.
+- How DP chooses join order.
+- Why Nested Loop and Hash Join have different costs.
+- How adaptive execution corrects estimation errors.
+
+Keep the explanation understandable to technical judges.
+
+# PHASE 4 — FRONTEND AND ENGINE INTEGRATION
+
+This is critical.
+
+The frontend must call the actual engine functions.
+
+Requirements:
+- No hardcoded result values.
+- No duplicate algorithm implementation in React.
+- One consistent engine API.
+- Consistent input and output schemas.
+- All charts derived from actual engine outputs.
+- Recalculate when controls change.
+- Handle errors and empty results gracefully.
+
+Preserve or improve the existing pipeline.js interface.
+
+Document the engine API for future maintenance.
+
+# PHASE 5 — TESTING
+
+Maintain all existing passing tests.
+
+Add tests for:
+- Dataset reproducibility.
+- Foreign key integrity.
+- Histogram boundary cases.
+- CMS approximation properties.
+- Correlated versus independent estimates.
+- Multi-column predicate combinations.
+- Q-error.
+- DP optimality on small fixtures.
+- Join graph validation.
+- Cost model selection.
+- Adaptive detection.
+- Statistics correction.
+- Re-optimization.
+- Preservation of executed prefix.
+- Changed remaining plan.
+- No re-optimization under threshold.
+- Frontend interaction and rendering where practical.
+
+Run:
+
+npm test
+npm run build
+
+Fix all regressions.
+
+Do not delete tests or weaken assertions just to achieve a passing result.
+
+# PHASE 6 — PERFORMANCE AND QUALITY
+
+Check:
+- Dataset generation performance.
+- DP complexity and reasonable table limits.
+- Large cardinality handling.
+- Numeric precision.
+- Memory usage.
+- React rendering performance.
+- Browser console errors.
+- Missing React keys.
+- Accessibility.
+- Responsive layout.
+
+Avoid unnecessary dependencies.
+
+Do not expose secrets or credentials.
+
+# PHASE 7 — DOCUMENTATION
+
+Prepare a professional README.md containing:
+
+1. Project overview.
+2. Problem statement.
+3. Architecture.
+4. Technology stack.
+5. Dataset design.
+6. Histogram implementation.
+7. Count-Min Sketch implementation.
+8. Cardinality estimation mathematics.
+9. DP join ordering.
+10. Join cost model.
+11. Adaptive execution.
+12. Installation instructions.
+13. Running instructions.
+14. Testing instructions.
+15. Example scenarios and results.
+16. Limitations and assumptions.
+17. Screenshots section.
+18. Deployment instructions.
+
+Create architecture documentation and reproducible technical demonstrations.
+
+Do not fabricate benchmark results or claim features that are not implemented.
+
+# PHASE 8 — DEPLOYMENT READINESS
+
+Prepare the application for Vercel.
+
+Requirements:
+- Correct Vite build.
+- Correct SPA routing fallback if required.
+- No hardcoded localhost dependencies.
+- No environment-specific assumptions.
+- No secrets in the repository.
+- Production build verification.
+
+Do not deploy without authorization.
+
+Provide exact Vercel deployment instructions.
+
+# ENGINEERING RULES
+
+1. Preserve existing working code.
+2. Work on the current branch nithesh-updates.
+3. Do not modify main.
+4. Do not overwrite project configuration unnecessarily.
+5. Do not create a MySQL or MongoDB database unless a demonstrated requirement justifies it.
+6. Do not introduce hardcoded demonstration results.
+7. Do not create fake charts.
+8. Do not simulate adaptive correction using arbitrary displayed numbers.
+9. Do not claim actual query execution times when only simulated costs are available.
+10. Keep algorithm logic separate from React presentation.
+11. Keep functions modular and testable.
+12. Add meaningful comments for complex algorithms.
+13. Explain major architectural changes.
+14. Never silently remove existing functionality.
+15. Do not stop after creating a plan. Implement the work.
+
+# EXECUTION STRATEGY
+
+Work in the following order:
+
+Stage 1: Repository audit.
+
+Stage 2: Algorithm validation and necessary improvements.
+
+Stage 3: Multi-column cardinality estimation.
+
+Stage 4: Adaptive execution validation.
+
+Stage 5: Join optimizer and cost model validation.
+
+Stage 6: React dashboard implementation.
+
+Stage 7: Engine and frontend integration.
+
+Stage 8: Testing and regression fixes.
+
+Stage 9: Documentation and deployment readiness.
+
+After each stage:
+- List modified files.
+- Explain changes.
+- Run relevant tests.
+- Report any remaining limitations.
+
+If a major architectural decision is needed, explain the options and choose the simplest technically correct approach.
+
+Do not stop at planning or merely provide suggestions. Continue implementing until the complete application is ready.
+
+# FINAL ACCEPTANCE CRITERIA
+
+The project is complete only when:
+
+1. The original 15 tests still pass.
+2. Additional algorithm tests pass.
+3. Production build succeeds.
+4. Correlation-aware estimation demonstrably differs from independence estimation.
+5. CMS approximation behaviour is validated.
+6. DP chooses a valid low-cost join plan.
+7. Nested Loop and Hash Join costs are calculated.
+8. Adaptive execution detects estimation errors.
+9. Updated statistics affect subsequent optimization.
+10. At least one reproducible scenario changes the remaining execution plan.
+11. The frontend displays actual engine results.
+12. Users can modify query configurations and recalculate.
+13. Histograms, cardinality estimates, join plans and adaptive traces are visualized.
+14. The application works in the browser without console errors.
+15. README documents the actual implementation.
+16. Vercel deployment readiness is verified.
+
+At completion, provide:
+
+- Summary of implemented features.
+- Files created and modified.
+- Algorithms validated.
+- Test results.
+- Production build results.
+- Known limitations.
+- Exact instructions to run locally.
+- Exact instructions to deploy on Vercel.
+
+Start by auditing the repository and then execute the implementation in stages. Do not unnecessarily ask me to approve ordinary implementation decisions.

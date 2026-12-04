@@ -148,3 +148,14 @@ test('physical NL/hash simulation: forcing the same join order by either method 
   const nl = runAdaptiveSimulation({ data: r.data, edges: r.edges, baseCards: r.baseCards, initialPlan: { ...r.initialPlan, methods: ['NL', 'NL', 'NL'] }, adaptive: false });
   assert.equal(nl.resultRows, r.baseline.resultRows);
 });
+
+test('pipeline options can disable feedback and force a physical join method', () => {
+  const fixed = runPipeline(ds, SCENARIOS.planChange.query, { method: 'independence', adaptive: false, joinAlgorithm: 'HJ' });
+  assert.equal(fixed.options.adaptive, false);
+  assert.equal(fixed.adaptive.events.length, 0);
+  assert.ok(fixed.adaptive.methods.every(method => method === 'HJ'));
+  assert.equal(fixed.adaptive.resultRows, fixed.baseline.resultRows);
+  const nested = runPipeline(ds, SCENARIOS.planChange.query, { method: 'independence', adaptive: false, joinAlgorithm: 'NL' });
+  assert.ok(nested.adaptive.methods.every(method => method === 'NL'));
+  assert.equal(nested.adaptive.resultRows, fixed.adaptive.resultRows);
+});

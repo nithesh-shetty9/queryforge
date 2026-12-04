@@ -11,10 +11,10 @@ QueryPilot is a browser-only laboratory. It generates a deterministic retail dat
 **Live demo:** _add the Vercel link after deployment_
 
 ## Main features
-- Query controls (region, channel, product category, minimum order value, estimation method, statistics freshness, Q-error threshold) that drive every calculation.
+- Query controls (region, channel, product category, minimum order value, estimation method, statistics freshness, Q-error threshold, adaptive toggle and forced/automatic join method) that drive every calculation.
 - Three presets: correction that changes the join order, no correction needed, and stale statistics.
-- Estimate comparison: independence vs composite Count-Min Sketch vs actual scan, with Q-error and histograms.
-- DP optimizer view: chosen order, methods, intermediate cardinalities, cumulative cost and the best plan for every subset.
+- Estimate comparison: independence vs composite Count-Min Sketch vs actual scan, with Q-error, histograms and a live sketch-counter matrix.
+- DP optimizer view: join graph, chosen order, methods, intermediate cardinalities, cumulative cost and the best plan for every subset.
 - Execution trace (scan and join level), error detection, statistics update, re-optimization events, final report.
 
 ## Technical implementation

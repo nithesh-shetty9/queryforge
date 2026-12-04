@@ -15,5 +15,20 @@ export const SCENARIOS = {
     label: 'Stale statistics (35% snapshot): multiple corrections',
     query: { region: 'North', channel: 'Desktop', category: 'Fashion', minValue: 0 },
     options: { method: 'independence', freshness: 'stale', threshold: 2 }
+  },
+  skew: {
+    label: 'Highly skewed product distribution',
+    query: { region: 'South', channel: 'Mobile', category: 'Electronics', minValue: 0 },
+    options: { method: 'sketch', freshness: 'fresh', threshold: 2 }
+  },
+  highError: {
+    label: 'High-error range predicate',
+    query: { region: 'South', channel: 'Mobile', category: 'Toys', minValue: 600 },
+    options: { method: 'independence', freshness: 'fresh', threshold: 1.5 }
+  },
+  fixedPlan: {
+    label: 'Adaptive execution disabled',
+    query: { region: 'North', channel: 'Desktop', category: 'Fashion', minValue: 0 },
+    options: { method: 'independence', freshness: 'fresh', threshold: 2, adaptive: false }
   }
 };

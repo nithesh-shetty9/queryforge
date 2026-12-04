@@ -18,7 +18,7 @@ export function toSql(q) {
  * Full workflow: estimate -> DP plan -> execute baseline and adaptive runs on the same data.
  * q: { region, channel, category, minValue }   opts: { method:'independence'|'sketch', freshness, threshold }
  */
-export function runPipeline(dataset, q, { method = 'independence', freshness = 'fresh', threshold = 2, stats } = {}) {
+export function runPipeline(dataset, q, { method = 'independence', freshness = 'fresh', threshold = 2, adaptive = true, joinAlgorithm = 'auto', stats } = {}) {
   const st = stats || buildStatistics(dataset, { freshness });
   const est = estimateCardinality(q, st, dataset);
   const filteredOrders = dataset.orders.filter(o => o.region === q.region && o.channel === q.channel && o.order_value >= (q.minValue || 0));
@@ -32,7 +32,17 @@ export function runPipeline(dataset, q, { method = 'independence', freshness = '
   // FK joins: selectivity 1 / |parent table| from (possibly stale) row counts
   const edges = JOINS.map(j => ({ ...j, sel: 1 / Math.max(j.a === 'customers' ? rc.customers : j.a === 'orders' ? rc.orders : j.b === 'products' ? rc.products : 1, 1) }));
   const initialPlan = optimizeJoinOrder({ tables: baseCards, edges });
-  const run = adaptive => runAdaptiveSimulation({ data, edges, baseCards, initialPlan, threshold, adaptive });
-  const baseline = run(false), adaptive = run(true);
-  return { query: q, stats: st, estimates: est, baseCards, edges, initialPlan, baseline, adaptive, data };
+  if (joinAlgorithm !== 'auto') {
+    initialPlan.methods = initialPlan.methods.map(() => joinAlgorithm);
+    let cumulative = 0;
+    initialPlan.steps = initialPlan.steps.map(step => {
+      const cost = joinAlgorithm === 'NL' ? step.nestedLoopCost : step.hashJoinCost;
+      cumulative += cost;
+      return { ...step, method: joinAlgorithm, cost, cumulativeCost: cumulative };
+    });
+    initialPlan.totalCost = cumulative;
+  }
+  const run = adaptiveEnabled => runAdaptiveSimulation({ data, edges, baseCards, initialPlan, threshold, adaptive: adaptiveEnabled, forcedMethod: joinAlgorithm });
+  const baseline = run(false), adaptiveRun = adaptive ? run(true) : run(false);
+  return { query: q, stats: st, estimates: est, baseCards, edges, initialPlan, baseline, adaptive: adaptiveRun, data, options: { method, freshness, threshold, adaptive, joinAlgorithm } };
 }

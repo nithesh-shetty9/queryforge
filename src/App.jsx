@@ -10,7 +10,7 @@ import { SCENARIOS } from './data/scenarios.js';
 import { runPipeline } from './engine/pipeline.js';
 
 const fromScenario = key => ({ scenario: key, ...SCENARIOS[key].query, ...SCENARIOS[key].options });
-const toRun = d => ({ query: { region: d.region, channel: d.channel, category: d.category, minValue: Number(d.minValue) }, options: { method: d.method, freshness: d.freshness, threshold: Number(d.threshold) } });
+const toRun = d => ({ query: { region: d.region, channel: d.channel, category: d.category, minValue: Number(d.minValue) }, options: { method: d.method, freshness: d.freshness, threshold: Number(d.threshold), adaptive: d.adaptive !== false, joinAlgorithm: d.joinAlgorithm || 'auto' } });
 
 export default function App() {
   useEffect(() => { document.documentElement.dataset.theme = 'kobbe'; }, []);
@@ -49,6 +49,12 @@ export default function App() {
         </section>
         <section className="workspace-heading" id="workspace"><div><p className="eyebrow">Optimization workspace</p><h2>Analyze a query plan</h2></div><span>All results use deterministic, in-memory retail data.</span></section>
         <QueryControls draft={draft} setDraft={setDraft} onScenario={onScenario} onRun={onRun} running={running} error={error} />
+        {result && <section className="grid grid-4" aria-label="Dataset overview">
+          <div className="metric"><span className="muted">Dataset</span><div className="stat">Retail</div><span className="muted small">seed 42 · deterministic</span></div>
+          <div className="metric"><span className="muted">Tables</span><div className="stat">4</div><span className="muted small">Customers · Orders · Items · Products</span></div>
+          <div className="metric"><span className="muted">Records</span><div className="stat">{(result.data.customers.length + result.data.orders.length + result.data.order_items.length + result.data.products.length).toLocaleString()}</div><span className="muted small">rows in the generated dataset</span></div>
+          <div className="metric"><span className="muted">Execution</span><div className="stat">{result.options.adaptive === false ? 'Fixed plan' : result.adaptive.events.length ? 'Corrected' : 'Stable'}</div><span className="muted small">{result.adaptive.events.length} re-optimization event(s)</span></div>
+        </section>}
         {!result && !error && <div className="card empty">Running the default demo…</div>}
         {result && (<>
           <EstimateComparison result={result} />

@@ -34,7 +34,7 @@ function physicalJoin(method, leftRows, data, edges, t, prefix) {
  * update statistics (observed base cardinality / observed join selectivity / observed prefix cardinality)
  * and re-run DP for the unexecuted tables with the executed prefix fixed.
  */
-export function runAdaptiveSimulation({ data, edges, baseCards, initialPlan, threshold = 2, adaptive = true, costModel = DEFAULT_COST_MODEL }) {
+export function runAdaptiveSimulation({ data, edges, baseCards, initialPlan, threshold = 2, adaptive = true, forcedMethod = 'auto', costModel = DEFAULT_COST_MODEL }) {
   const names = Object.keys(baseCards), n = names.length;
   let plan = initialPlan;
   const base = { ...baseCards }, curEdges = edges.map(e => ({ ...e }));
@@ -64,7 +64,7 @@ export function runAdaptiveSimulation({ data, edges, baseCards, initialPlan, thr
     }
     if (k === 0) { rows = data[t].map(r => ({ [t]: r })); obsCards[0] = rows.length; k++; guard = 0; continue; }
     // 2. execute the join with the planned method
-    const method = plan.methods[k - 1], L = rows.length, Rr = data[t].length;
+    const method = forcedMethod !== 'auto' ? forcedMethod : plan.methods[k - 1], L = rows.length, Rr = data[t].length;
     const res = physicalJoin(method, rows, data, edges, t, prefix);
     comparisons += res.comparisons;
     const out = res.rows.length, est = plan.cards[k], q = qError(est, out), c = joinCost(L, Rr, out, costModel);

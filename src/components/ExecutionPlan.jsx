@@ -21,6 +21,7 @@ export default function ExecutionPlan({ plan }) {
   return (
     <Card className="plan-card" title="2 · Dynamic-programming join optimization" subtitle={`Left-deep DP explored ${plan.evaluated} connected extensions and retained the lowest-cost state for each subset. Costs are abstract units, not milliseconds.`}>
       <div className="plan-card__intro"><span className="eyebrow">Selected execution sequence</span><strong>Lowest estimated cost: <span>{fmt(plan.totalCost)}</span></strong></div>
+      <div className="join-graph" aria-label="Join graph"><span className="graph-node">Customers</span><span className="graph-edge">customer_id ↔ id</span><span className="graph-node">Orders</span><span className="graph-edge">order_id ↔ id</span><span className="graph-node">Order_Items</span><span className="graph-edge">product_id ↔ id</span><span className="graph-node">Products</span></div>
       <PlanChain order={plan.order} methods={plan.methods} cards={plan.cards} />
       <div className="plan-card__legend"><span><i className="op op--HJ">HJ</i> hash join</span><span><i className="op op--NL">NL</i> nested loop</span><span>rows shown after each operation</span></div>
       <div className="table-wrap"><table className="table"><thead><tr>{cols.map(c => <th key={c}>{c}</th>)}</tr></thead>
